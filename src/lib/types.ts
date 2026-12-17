@@ -19,7 +19,7 @@ export const PROVIDERS = [
   "google",
   "mistral",
   "deepseek",
-  "groq",
+  "together",
 ] as const;
 export type ProviderId = (typeof PROVIDERS)[number];
 
