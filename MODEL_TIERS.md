@@ -45,7 +45,8 @@ The general tier applies to chat, summarisation and RAG/Q&A.
 | Claude Sonnet 4.6 | not listed | Strong* | Frontier* | Basic* |
 | Gemini 3.8 Flash | not listed | Strong* | Frontier* | Basic* |
 | Kimi K3 (Together) | not listed | Strong* | Frontier* | Basic* |
-| Gemini 2.5 Flash-Lite | not listed | Basic* | Strong* | Basic* |
+| Gemini 3.5 Flash-Lite | not listed | Basic* | Strong* | Basic* |
+| Gemini 2.5 Flash-Lite (not offered to new users, never recommended) | not listed | Basic* | Strong* | Basic* |
 | Mistral Large 3 | not listed | Basic* | Strong* | Basic* |
 | Ministral 3 3B | not listed | Basic* | Strong* | Basic* |
 | Meta Muse Glimmer 30B (Together) | not listed | Basic* | Strong* | Basic* |
@@ -56,7 +57,7 @@ The general tier applies to chat, summarisation and RAG/Q&A.
 ## Where I used judgment
 
 1. **Classification and extraction are one tier easier.** Short, structured outputs (labels, fields) are where smaller models close most of the gap with frontier models, so every model is placed one tier higher for this task, capped at Frontier. This is the assumption that most affects the savings for tagging and extraction workloads, which is why the results page tells users to test on their own prompts before switching.
-2. **Models not on the current index.** GPT-5.4, GPT-4o, Claude Sonnet 4.6, Gemini 3.8 Flash and Kimi K3 are previous-generation or not yet benchmarked under v5. They were strong general models in their generation, so they are placed at Strong. The small models (Gemini 2.5 Flash-Lite, Mistral Large 3, Ministral 3 3B, Muse Glimmer 30B, Qwen3.5 9B) are placed at Basic. Without a current score, all of them drop one tier for code and agentic work, where the gap between models is largest. The results page labels these as "Judgment call" instead of showing a score.
+2. **Models not on the current index.** GPT-5.4, GPT-4o, Claude Sonnet 4.6, Gemini 3.8 Flash and Kimi K3 are previous-generation or not yet benchmarked under v5. They were strong general models in their generation, so they are placed at Strong. The small models (Gemini 3.5 and 2.5 Flash-Lite, Mistral Large 3, Ministral 3 3B, Muse Glimmer 30B, Qwen3.5 9B) are placed at Basic. Without a current score, all of them drop one tier for code and agentic work, where the gap between models is largest. The results page labels these as "Judgment call" instead of showing a score.
 3. **Code and agentic use the general score.** The index already includes agentic and coding evaluations, and the Artificial Analysis Capability Index "Engineering" ranks agree with the order at the top (Fable 5.2 #1, GPT-6.3 Astra #2, Gemini 4 Carbon #4, Opus 5.5 #5, GPT-6.2 Sol #6). A dedicated coding benchmark per model would be better and is a known gap.
 4. **DeepSeek V4 Pro scores below V4.1 Flash.** The listed V4 Pro is an older snapshot (0813). I kept the benchmark result instead of assuming "Pro" means better.
 5. **Mistral Medium 3.5 and Small 4 score very low (5 and 4).** Index v5 is much harder than earlier versions, and these models were not built for its agentic tasks. They stay at Basic, so they are still recommended for "Cheapest that works" and classification.

@@ -95,3 +95,12 @@ describe("model choice uses cost after caching and batch", () => {
       .toBeCloseTo(r.currentMonthly - r.optimisedMonthly);
   });
 });
+
+describe("model availability", () => {
+  it("never recommends a model the provider no longer offers to new users", () => {
+    const RETIRED = { ...SMALL, id: "retired", inputPerM: 0.01, outputPerM: 0.01, availableToNewUsers: false };
+    const r = analyseLine(line({ quality: "cheapest" }), [BIG, SMALL, RETIRED]);
+    expect(r.recommendedModelId).toBe("small");
+    expect(r.topOptions.map((o) => o.modelId)).not.toContain("retired");
+  });
+});

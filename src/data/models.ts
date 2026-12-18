@@ -71,7 +71,11 @@ export const MODELS: ModelInfo[] = [
   // Price doubles on 2027-01-01 (see PRICING_SOURCES.md)
   { id: "gemini-3.8-flash", provider: "google", name: "Gemini 3.8 Flash", sizeClass: "mid",
     inputPerM: 0.75, outputPerM: 3.75, cacheReadPerM: 0.075, cacheWritePerM: null, batchDiscount: 0.5, ...unranked(2) },
-  { id: "gemini-2.5-flash-lite", provider: "google", name: "Gemini 2.5 Flash-Lite", sizeClass: "small",
+  { id: "gemini-3.5-flash-lite", provider: "google", name: "Gemini 3.5 Flash-Lite", sizeClass: "small",
+    inputPerM: 0.3, outputPerM: 2.5, cacheReadPerM: 0.03, cacheWritePerM: null, batchDiscount: 0.5, ...unranked(1) },
+  // Gemini API returns "no longer available to new users" for this model (seen 2026-12-18).
+  // Kept so existing users can select it as their current model; never recommended.
+  { id: "gemini-2.5-flash-lite", provider: "google", name: "Gemini 2.5 Flash-Lite", sizeClass: "small", availableToNewUsers: false,
     inputPerM: 0.1, outputPerM: 0.4, cacheReadPerM: 0.01, cacheWritePerM: null, batchDiscount: 0.5, ...unranked(1) },
 
   // ---- Mistral (no batch discount on the official pricing page). ----

@@ -41,6 +41,8 @@ export interface ModelInfo {
   /** Fractional discount for batch API, e.g. 0.5. null = no batch API. */
   batchDiscount: number | null;
   tiers: Record<TaskType, Tier>;
+  /** false = provider no longer offers it to new users, so it is never recommended. */
+  availableToNewUsers?: boolean;
   /** Where the quality tier comes from (shown next to each option in the results). */
   benchmark: { name: string; score: number | null; url: string };
 }

@@ -91,7 +91,7 @@ function bestPricing(line: WorkloadLine, segs: Segment[]): { cost: number; useCa
 export function rankOptions(line: WorkloadLine, catalog: ModelInfo[]): ModelOption[] {
   const minTier = MIN_TIER[line.quality];
   return catalog
-    .filter((m) => m.tiers[line.taskType] >= minTier)
+    .filter((m) => m.tiers[line.taskType] >= minTier && m.availableToNewUsers !== false)
     .map((m) => ({
       modelId: m.id,
       listMonthly: segmentCost(line, { model: m, share: 1 }, NO_LEVERS),

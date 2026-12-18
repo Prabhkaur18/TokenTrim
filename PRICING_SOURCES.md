@@ -28,7 +28,9 @@ Source: https://ai.google.dev/gemini-api/docs/pricing (redirects to https://aist
 - gemini-4-hydrogen: input $1.50 / output $7.50, context caching $0.075 (implicit only) — checked 2026-12-16
 - gemini-3.8-flash: input $0.75 / output $3.75, context caching $0.075 — checked 2026-12-16
   - Note: these double on 2027-01-01 ($1.50 / $7.50 / $0.15).
+- gemini-3.5-flash-lite: input $0.30 / output $2.50, context caching $0.03 — checked 2026-12-18
 - gemini-2.5-flash-lite: input $0.10 / output $0.40, context caching $0.01 — checked 2026-12-16
+  - Note: the Gemini API now answers "no longer available to new users" for this model (2026-12-18), so it is only offered as a *current* model, never recommended.
 - Batch: 50% of standard for these models — checked 2026-12-16
 - Note: from 2027-01-12, Gemini 4 cache writes cost 1.25x input (5-min TTL). Not modelled yet.
 
