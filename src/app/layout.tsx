@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/sora/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

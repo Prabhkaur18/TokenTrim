@@ -1,8 +1,10 @@
 import { MODELS } from "@/data/models";
 import { money, percent } from "@/lib/format";
+import { tierName, tradeoff } from "@/lib/tradeoffs";
 import type { LeverSavings, Report, WorkloadLine } from "@/lib/types";
 
-const nameOf = (id: string) => MODELS.find((m) => m.id === id)?.name ?? id;
+const byId = new Map(MODELS.map((m) => [m.id, m]));
+const nameOf = (id: string) => byId.get(id)?.name ?? id;
 
 const LEVERS: { key: keyof LeverSavings; label: string; color: string }[] = [
   { key: "downgrade", label: "Cheaper model", color: "bg-emerald-600" },
@@ -58,22 +60,45 @@ export function Results({ report, lines }: { report: Report; lines: WorkloadLine
               </span>
             </p>
             <p className="mt-2 text-sm text-zinc-600">{r.reason}</p>
+            {r.recommendedModelId !== r.currentModelId && (
+              <p className="mt-2 text-sm font-medium text-amber-800">
+                Before switching, run a sample of your real prompts through {nameOf(r.recommendedModelId)} and compare the answers.
+              </p>
+            )}
 
-            <table className="mt-4 w-full text-left text-sm">
-              <caption className="sr-only">Top model options for {labelOf(r.lineId)}</caption>
-              <thead className="text-xs uppercase text-zinc-600">
-                <tr><th className="py-1">Model</th><th>List price/mo</th><th>Quality tier</th></tr>
-              </thead>
-              <tbody>
-                {r.topOptions.map((o) => (
-                  <tr key={o.modelId} className="border-t border-zinc-100">
-                    <td className="py-1.5">{nameOf(o.modelId)}</td>
-                    <td className="tabular-nums">{money(o.monthlyCost)}</td>
-                    <td>{["", "Basic", "Strong", "Frontier"][o.tier]}</td>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[34rem] text-left text-sm">
+                <caption className="sr-only">Top model options for {labelOf(r.lineId)}</caption>
+                <thead className="text-xs uppercase text-zinc-600">
+                  <tr>
+                    <th className="py-1 pr-3">Model</th>
+                    <th className="pr-3">Your cost/mo</th>
+                    <th className="pr-3">Quality tier</th>
+                    <th>Trade-off</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {r.topOptions.map((o) => {
+                    const m = byId.get(o.modelId)!;
+                    const lineInput = lines.find((l) => l.id === r.lineId)!;
+                    return (
+                      <tr key={o.modelId} className="border-t border-zinc-100 align-top">
+                        <td className="py-2 pr-3 font-medium text-zinc-900">{m.name}</td>
+                        <td className="py-2 pr-3 tabular-nums">{money(o.monthlyCost)}</td>
+                        <td className="py-2 pr-3">
+                          {tierName(o.tier)}
+                          <a href={m.benchmark.url} target="_blank" rel="noopener noreferrer"
+                            className="block text-xs text-emerald-800 underline underline-offset-2">
+                            {m.benchmark.score === null ? "Judgment call" : `AA index ${m.benchmark.score}`}
+                          </a>
+                        </td>
+                        <td className="py-2 text-zinc-700">{tradeoff(m, byId.get(r.currentModelId)!, lineInput)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </article>
         ))}
       </div>
@@ -85,7 +110,7 @@ function Stat({ label, value, highlight }: { label: string; value: string; highl
   return (
     <div className={`rounded-xl p-5 ${highlight ? "bg-emerald-700 text-white" : "border border-zinc-200 bg-white"}`}>
       <p className={`text-sm ${highlight ? "text-emerald-50" : "text-zinc-600"}`}>{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">{value}</p>
+      <p className="mt-1 font-display text-3xl font-bold tabular-nums">{value}</p>
     </div>
   );
 }

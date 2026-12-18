@@ -19,10 +19,10 @@ batch pricing.
 **Most surprising:** Even at $5–10 a month he wouldn't trust a savings
 figure on its own. He'd want proof on his own prompts before switching.
 
-**What it changed in my product:** Adding a "trade-off" column to the top-3
+**What it changed in my product:** Added a "trade-off" column to the top-3
 model comparison, plus a "test on your own prompts before switching" note
 on every recommendation, so the report never presents savings without the
-quality cost. (Building on Day 3.)
+quality cost.
 
 ## 2. Sekshey — Project Manager (Senior Manager), Successive Digital (digital services company)
 **Date:** 2026-12-17 · **Format:** phone call · **Length:** 18 min · **Monthly LLM spend:** ~$1,500–2,000 (one project)
@@ -46,6 +46,6 @@ still costs less overall. For him, cost per usable output matters more
 than quality per single call.
 
 **What it changed in my product:** Each model's quality tier in the
-comparison will link to the public benchmark behind it, so teams can see
+comparison links to the public benchmark behind it, so teams can see
 "benchmark vs cost" side by side instead of taking the tier on trust.
-(Building on Day 3 with MODEL_TIERS.md.)
+(Sources in MODEL_TIERS.md.)
