@@ -73,14 +73,29 @@ function totalCost(line: WorkloadLine, segs: Segment[], flags: PricingFlags): nu
   return segs.reduce((sum, s) => sum + segmentCost(line, s, flags), 0);
 }
 
-/** Models that meet the line's quality requirement, cheapest first (list price, no levers). */
+/**
+ * Best cost a set of segments can reach with caching and batch (caching is only used
+ * when it actually helps, e.g. not when cache writes cost more than they save).
+ */
+function bestPricing(line: WorkloadLine, segs: Segment[]): { cost: number; useCache: boolean } {
+  const withCache = totalCost(line, segs, { cache: true, batch: true, committed: false });
+  const without = totalCost(line, segs, { cache: false, batch: true, committed: false });
+  return withCache < without ? { cost: withCache, useCache: true } : { cost: without, useCache: false };
+}
+
+/**
+ * Models that meet the line's quality requirement, cheapest first.
+ * Ranked on what the user would actually pay after caching and batch, not on list price:
+ * a model with a batch API can beat a cheaper-per-token model that has none.
+ */
 export function rankOptions(line: WorkloadLine, catalog: ModelInfo[]): ModelOption[] {
   const minTier = MIN_TIER[line.quality];
   return catalog
     .filter((m) => m.tiers[line.taskType] >= minTier)
     .map((m) => ({
       modelId: m.id,
-      monthlyCost: segmentCost(line, { model: m, share: 1 }, NO_LEVERS),
+      listMonthly: segmentCost(line, { model: m, share: 1 }, NO_LEVERS),
+      monthlyCost: bestPricing(line, [{ model: m, share: 1 }]).cost,
       tier: m.tiers[line.taskType],
     }))
     .sort((a, b) => a.monthlyCost - b.monthlyCost);
@@ -94,16 +109,17 @@ export function analyseLine(line: WorkloadLine, catalog: ModelInfo[]): LineResul
   const levers: LeverSavings = { downgrade: 0, routing: 0, caching: 0, batch: 0, committed: 0 };
   const currentCost = totalCost(line, [{ model: current, share: 1 }], NO_LEVERS);
 
-  // 1. Model choice
+  // 1. Model choice: pick the model that is cheapest once caching and batch are applied.
+  //    Its saving is booked at list price; caching and batch are then priced on the new model.
   const options = rankOptions(line, catalog);
-  const cheapest = options[0] ? byId.get(options[0].modelId)! : current;
   let segs: Segment[] = [{ model: current, share: 1 }];
   let cost = currentCost;
-  const cheapestCost = totalCost(line, [{ model: cheapest, share: 1 }], NO_LEVERS);
-  if (cheapest.id !== current.id && cheapestCost < cost) {
-    segs = [{ model: cheapest, share: 1 }];
-    levers.downgrade = cost - cheapestCost;
-    cost = cheapestCost;
+  const best = options[0] ? byId.get(options[0].modelId)! : current;
+  if (best.id !== current.id && options[0].monthlyCost < bestPricing(line, segs).cost) {
+    segs = [{ model: best, share: 1 }];
+    const bestList = totalCost(line, segs, NO_LEVERS);
+    levers.downgrade = cost - bestList;
+    cost = bestList;
   }
 
   // 2. Routing (only when we stayed on the current model)
@@ -117,11 +133,11 @@ export function analyseLine(line: WorkloadLine, catalog: ModelInfo[]): LineResul
         { model: current, share: 1 - easyShare },
         { model: small, share: easyShare },
       ];
-      const routedCost = totalCost(line, routed, NO_LEVERS);
-      if (routedCost < cost) {
-        levers.routing = cost - routedCost;
+      if (bestPricing(line, routed).cost < bestPricing(line, segs).cost) {
+        const routedList = totalCost(line, routed, NO_LEVERS);
+        levers.routing = cost - routedList;
         segs = routed;
-        cost = routedCost;
+        cost = routedList;
         routing = { toModelId: small.id, share: easyShare };
       }
     }
@@ -174,7 +190,7 @@ function buildReason(
   byId: Map<string, ModelInfo>,
 ): string {
   if (recommended.id !== current.id) {
-    return `${recommended.name} is in the same or higher quality tier for ${line.taskType} and costs less per token than ${current.name}.`;
+    return `${recommended.name} meets your quality bar for ${line.taskType} and costs less per month than ${current.name} once caching and batch are applied.`;
   }
   if (routing) {
     const small = byId.get(routing.toModelId)!;

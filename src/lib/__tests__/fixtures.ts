@@ -9,17 +9,17 @@ const allTasks = (t: Tier): Record<TaskType, Tier> => ({
 export const BIG: ModelInfo = {
   id: "big", provider: "openai", name: "Big", sizeClass: "flagship",
   inputPerM: 10, outputPerM: 30, cacheReadPerM: 1, cacheWritePerM: null, batchDiscount: 0.5,
-  tiers: allTasks(3),
+  tiers: allTasks(3), benchmark: { name: "test", score: null, url: "" },
 };
 export const MID: ModelInfo = {
   id: "mid", provider: "anthropic", name: "Mid", sizeClass: "mid",
   inputPerM: 2, outputPerM: 8, cacheReadPerM: 0.2, cacheWritePerM: 2.5, batchDiscount: 0.5,
-  tiers: { ...allTasks(2), classification: 3 },
+  tiers: { ...allTasks(2), classification: 3 }, benchmark: { name: "test", score: null, url: "" },
 };
 export const SMALL: ModelInfo = {
   id: "small", provider: "google", name: "Small", sizeClass: "small",
   inputPerM: 0.1, outputPerM: 0.4, cacheReadPerM: null, cacheWritePerM: null, batchDiscount: null,
-  tiers: allTasks(1),
+  tiers: allTasks(1), benchmark: { name: "test", score: null, url: "" },
 };
 export const CATALOG = [BIG, MID, SMALL];
 

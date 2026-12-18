@@ -41,6 +41,8 @@ export interface ModelInfo {
   /** Fractional discount for batch API, e.g. 0.5. null = no batch API. */
   batchDiscount: number | null;
   tiers: Record<TaskType, Tier>;
+  /** Where the quality tier comes from (shown next to each option in the results). */
+  benchmark: { name: string; score: number | null; url: string };
 }
 
 export interface WorkloadLine {
@@ -68,6 +70,9 @@ export interface LeverSavings {
 
 export interface ModelOption {
   modelId: string;
+  /** Monthly cost at list price, no caching or batch. */
+  listMonthly: number;
+  /** Monthly cost after caching and batch: what the user would actually pay. */
   monthlyCost: number;
   tier: Tier;
 }

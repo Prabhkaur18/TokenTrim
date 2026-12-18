@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyseLine, buildReport } from "../engine";
-import { CATALOG, line } from "./fixtures";
+import { BIG, CATALOG, SMALL, line } from "./fixtures";
 
 const sumLevers = (l: ReturnType<typeof analyseLine>["levers"]) =>
   l.downgrade + l.routing + l.caching + l.batch;
@@ -79,5 +79,19 @@ describe("cost engine", () => {
     const r = analyseLine(line({ quality: "cheapest" }), CATALOG);
     expect(r.topOptions).toHaveLength(3);
     expect(r.topOptions.map((o) => o.modelId)).toEqual(["small", "mid", "big"]);
+  });
+});
+
+describe("model choice uses cost after caching and batch", () => {
+  it("prefers a model with a batch API over a cheaper-per-token model without one", () => {
+    // NOBATCH is cheaper per token, BATCHY has a 50% batch discount.
+    const NOBATCH = { ...SMALL, id: "nobatch", name: "NoBatch", inputPerM: 0.1, outputPerM: 0.4, batchDiscount: null };
+    const BATCHY = { ...SMALL, id: "batchy", name: "Batchy", inputPerM: 0.12, outputPerM: 0.48, batchDiscount: 0.5 };
+    const l = line({ quality: "cheapest", batchableShare: 1 });
+    const r = analyseLine(l, [BIG, NOBATCH, BATCHY]);
+    expect(r.recommendedModelId).toBe("batchy");
+    expect(r.levers.batch).toBeGreaterThan(0);
+    expect(r.levers.downgrade + r.levers.routing + r.levers.caching + r.levers.batch)
+      .toBeCloseTo(r.currentMonthly - r.optimisedMonthly);
   });
 });
