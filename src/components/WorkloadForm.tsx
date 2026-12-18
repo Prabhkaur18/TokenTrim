@@ -49,13 +49,27 @@ const inputClass =
 
 interface Props {
   lines: WorkloadLine[];
+  /** Field names the AI intake estimated, per line id. */
+  inferred?: Record<string, string[]>;
   onChange: (lines: WorkloadLine[]) => void;
+  onFieldEdited?: (lineId: string, field: string) => void;
   onSubmit: () => void;
 }
 
-export function WorkloadForm({ lines, onChange, onSubmit }: Props) {
-  const update = (id: string, patch: Partial<WorkloadLine>) =>
+function Estimated({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900" title="Estimated by AI from your description. Check it.">
+      Estimated
+    </span>
+  );
+}
+
+export function WorkloadForm({ lines, inferred = {}, onChange, onFieldEdited, onSubmit }: Props) {
+  const update = (id: string, patch: Partial<WorkloadLine>) => {
     onChange(lines.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+    for (const field of Object.keys(patch)) onFieldEdited?.(id, field);
+  };
 
   const providers = [...new Set(MODELS.map((m) => m.provider))];
 
@@ -69,20 +83,21 @@ export function WorkloadForm({ lines, onChange, onSubmit }: Props) {
     >
       {lines.map((line, i) => {
         const p = (field: string) => `${line.id}-${field}`;
+        const est = (field: string) => (inferred[line.id] ?? []).includes(field);
         return (
           <fieldset key={line.id} className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
             <legend className="px-1 text-sm font-semibold text-zinc-700">Workload {i + 1}</legend>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium text-zinc-700" htmlFor={p("label")}>
-                What is it?
+                <span>What is it?<Estimated show={est("label")} /></span>
                 <input id={p("label")} className={inputClass} placeholder="e.g. Support chatbot"
                   value={line.label} maxLength={80}
                   onChange={(e) => update(line.id, { label: e.target.value })} />
               </label>
 
               <label className="block text-sm font-medium text-zinc-700" htmlFor={p("model")}>
-                Current model
+                <span>Current model<Estimated show={est("modelId")} /></span>
                 <select id={p("model")} className={inputClass} value={line.modelId}
                   onChange={(e) => update(line.id, { modelId: e.target.value })}>
                   {providers.map((prov) => (
@@ -95,17 +110,17 @@ export function WorkloadForm({ lines, onChange, onSubmit }: Props) {
                 </select>
               </label>
 
-              <NumberField id={p("requests")} label="Requests per month" value={line.requestsPerMonth}
+              <NumberField id={p("requests")} label="Requests per month" estimated={est("requestsPerMonth")} value={line.requestsPerMonth}
                 onChange={(v) => update(line.id, { requestsPerMonth: v })} />
               <div className="grid grid-cols-2 gap-3">
-                <NumberField id={p("in")} label="Avg input tokens" value={line.avgInputTokens}
+                <NumberField id={p("in")} label="Avg input tokens" estimated={est("avgInputTokens")} value={line.avgInputTokens}
                   onChange={(v) => update(line.id, { avgInputTokens: v })} />
-                <NumberField id={p("out")} label="Avg output tokens" value={line.avgOutputTokens}
+                <NumberField id={p("out")} label="Avg output tokens" estimated={est("avgOutputTokens")} value={line.avgOutputTokens}
                   onChange={(v) => update(line.id, { avgOutputTokens: v })} />
               </div>
 
               <label className="block text-sm font-medium text-zinc-700" htmlFor={p("task")}>
-                Task type
+                <span>Task type<Estimated show={est("taskType")} /></span>
                 <select id={p("task")} className={inputClass} value={line.taskType}
                   onChange={(e) => update(line.id, { taskType: e.target.value as TaskType })}>
                   {TASK_TYPES.map((t) => <option key={t} value={t}>{TASK_LABELS[t]}</option>)}
@@ -113,17 +128,17 @@ export function WorkloadForm({ lines, onChange, onSubmit }: Props) {
               </label>
 
               <label className="block text-sm font-medium text-zinc-700" htmlFor={p("quality")}>
-                Quality requirement
+                <span>Quality requirement<Estimated show={est("quality")} /></span>
                 <select id={p("quality")} className={inputClass} value={line.quality}
                   onChange={(e) => update(line.id, { quality: e.target.value as QualityRequirement })}>
                   {QUALITY_REQUIREMENTS.map((q) => <option key={q} value={q}>{QUALITY_LABELS[q]}</option>)}
                 </select>
               </label>
 
-              <ShareSlider id={p("cache")} label="Repeated prefix (system prompt, shared context)"
+              <ShareSlider id={p("cache")} label="Repeated prefix (system prompt, shared context)" estimated={est("cachedPrefixShare")}
                 hint="Share of each prompt that is the same every time"
                 value={line.cachedPrefixShare} onChange={(v) => update(line.id, { cachedPrefixShare: v })} />
-              <ShareSlider id={p("batch")} label="Requests that can wait 24h"
+              <ShareSlider id={p("batch")} label="Requests that can wait 24h" estimated={est("batchableShare")}
                 hint="Nightly jobs, backfills, offline tagging"
                 value={line.batchableShare} onChange={(v) => update(line.id, { batchableShare: v })} />
             </div>
@@ -154,10 +169,10 @@ export function WorkloadForm({ lines, onChange, onSubmit }: Props) {
   );
 }
 
-function NumberField({ id, label, value, onChange }: { id: string; label: string; value: number; onChange: (v: number) => void }) {
+function NumberField({ id, label, value, estimated = false, onChange }: { id: string; label: string; value: number; estimated?: boolean; onChange: (v: number) => void }) {
   return (
     <label className="block text-sm font-medium text-zinc-700" htmlFor={id}>
-      {label}
+      <span>{label}<Estimated show={estimated} /></span>
       <input id={id} type="number" inputMode="numeric" min={1} step={1} required className={inputClass}
         value={Number.isFinite(value) ? value : ""}
         onChange={(e) => onChange(Math.max(1, Math.round(Number(e.target.value) || 1)))} />
@@ -165,11 +180,11 @@ function NumberField({ id, label, value, onChange }: { id: string; label: string
   );
 }
 
-function ShareSlider({ id, label, hint, value, onChange }: { id: string; label: string; hint: string; value: number; onChange: (v: number) => void }) {
+function ShareSlider({ id, label, hint, value, estimated = false, onChange }: { id: string; label: string; hint: string; value: number; estimated?: boolean; onChange: (v: number) => void }) {
   return (
     <div>
       <label className="flex justify-between text-sm font-medium text-zinc-700" htmlFor={id}>
-        <span>{label}</span>
+        <span>{label}<Estimated show={estimated} /></span>
         <span className="tabular-nums text-zinc-600">{Math.round(value * 100)}%</span>
       </label>
       <input id={id} type="range" min={0} max={100} step={5} className="mt-2 w-full accent-emerald-700"
