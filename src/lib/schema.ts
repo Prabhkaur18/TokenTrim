@@ -43,3 +43,20 @@ export function parseIntake(raw: string, knownModelIds: Set<string>): IntakeOutp
   if (!result.data.lines.every((l) => knownModelIds.has(l.modelId))) return null;
   return result.data;
 }
+
+/** A saved report: only workload inputs, so it is safe to show publicly. */
+export const savedLinesSchema = z.array(workloadLineSchema.extend({ id: z.string().max(64) })).min(1).max(10);
+
+export const SPEND_BANDS = ["under-1k", "1k-10k", "10k-50k", "50k-plus"] as const;
+
+export const leadSchema = z.object({
+  reportId: z.string(),
+  email: z.string().trim().toLowerCase().email().max(254),
+  company: z.string().trim().max(100).optional().default(""),
+  role: z.string().trim().max(100).optional().default(""),
+  spendBand: z.enum(SPEND_BANDS).optional(),
+  wantsCall: z.boolean().optional().default(false),
+  intent: z.enum(["save", "price-alert"]),
+  /** Honeypot: hidden from people, bots fill it in. */
+  website: z.string().max(500).optional().default(""),
+});

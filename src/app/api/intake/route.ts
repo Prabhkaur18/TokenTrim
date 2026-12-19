@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { MODELS } from "@/data/models";
 import { parseIntake } from "@/lib/schema";
-import { checkRateLimit, MAX_INPUT_CHARS, takeDailyBudget } from "@/lib/intake/guards";
+import { checkRateLimit, clientIp, MAX_INPUT_CHARS, takeDailyBudget } from "@/lib/intake/guards";
 import { responseSchema, systemPrompt } from "@/lib/intake/prompt";
 import { postprocessIntake } from "@/lib/intake/postprocess";
 
@@ -30,8 +30,7 @@ export async function POST(req: Request) {
     return fail(`Keep the description under ${MAX_INPUT_CHARS} characters.`, 400);
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!checkRateLimit(ip)) {
+  if (!checkRateLimit(clientIp(req))) {
     return fail("You've used the AI helper a few times already. Try again in 10 minutes, or fill in the form below.", 429);
   }
   if (!takeDailyBudget()) {

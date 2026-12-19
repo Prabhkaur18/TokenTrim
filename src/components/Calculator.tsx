@@ -8,6 +8,7 @@ import type { Report, WorkloadLine } from "@/lib/types";
 import { WorkloadForm, newLine } from "./WorkloadForm";
 import { Results } from "./Results";
 import { IntakeBox } from "./IntakeBox";
+import { SaveAndShare } from "./SaveAndShare";
 import type { IntakeOutput } from "@/lib/schema";
 
 const KNOWN_IDS = new Set(MODELS.map((m) => m.id));
@@ -53,7 +54,12 @@ export default function Calculator() {
         onSubmit={calculate}
       />
       <div ref={resultsRef} className="mt-12 scroll-mt-8">
-        {result && <Results report={result.report} lines={result.lines} />}
+        {result && (
+          <div className="space-y-8">
+            <Results report={result.report} lines={result.lines} />
+            <SaveAndShare key={JSON.stringify(result.lines)} lines={result.lines} verdict={result.report.verdict} />
+          </div>
+        )}
       </div>
     </>
   );

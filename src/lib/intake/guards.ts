@@ -14,19 +14,30 @@ export const RATE_LIMIT = { requests: 5, windowMs: 10 * 60 * 1000 }; // 5 per IP
  */
 export const DAILY_CALL_CAP = 500;
 
-const hits = new Map<string, number[]>();
 let day = "";
 let callsToday = 0;
+const limiters: Map<string, number[]>[] = [];
 
-export function checkRateLimit(ip: string, now = Date.now()): boolean {
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT.windowMs);
-  if (recent.length >= RATE_LIMIT.requests) {
+/** Sliding-window limiter per IP. Each endpoint gets its own. */
+export function createRateLimiter(limit: { requests: number; windowMs: number }) {
+  const hits = new Map<string, number[]>();
+  limiters.push(hits);
+  return (ip: string, now = Date.now()): boolean => {
+    const recent = (hits.get(ip) ?? []).filter((t) => now - t < limit.windowMs);
+    if (recent.length >= limit.requests) {
+      hits.set(ip, recent);
+      return false;
+    }
+    recent.push(now);
     hits.set(ip, recent);
-    return false;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  return true;
+    return true;
+  };
+}
+
+export const checkRateLimit = createRateLimiter(RATE_LIMIT);
+
+export function clientIp(req: Request): string {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
 export function takeDailyBudget(now = new Date()): boolean {
@@ -42,7 +53,7 @@ export function takeDailyBudget(now = new Date()): boolean {
 
 /** Test helper. */
 export function resetGuards(): void {
-  hits.clear();
+  for (const hits of limiters) hits.clear();
   day = "";
   callsToday = 0;
 }
