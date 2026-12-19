@@ -24,7 +24,7 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
           </div>
           {saving && (
             <div style={{ fontSize: 36, opacity: 0.9 }}>
-              {money(totals.currentMonthly)}/mo → {money(totals.optimisedMonthly)}/mo on LLM APIs
+              {`${money(totals.currentMonthly)}/mo → ${money(totals.optimisedMonthly)}/mo on LLM APIs`}
             </div>
           )}
         </div>
