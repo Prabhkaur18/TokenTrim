@@ -104,3 +104,12 @@ describe("model availability", () => {
     expect(r.topOptions.map((o) => o.modelId)).not.toContain("retired");
   });
 });
+
+describe("ties", () => {
+  it("prefers the higher quality tier when two models cost the same", () => {
+    const LOW = { ...SMALL, id: "low", inputPerM: 1, outputPerM: 1, tiers: { ...SMALL.tiers, chat: 1 as const } };
+    const HIGH = { ...SMALL, id: "high", inputPerM: 1, outputPerM: 1, tiers: { ...SMALL.tiers, chat: 2 as const } };
+    const r = analyseLine(line({ quality: "cheapest" }), [BIG, LOW, HIGH]);
+    expect(r.topOptions[0].modelId).toBe("high");
+  });
+});

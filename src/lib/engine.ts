@@ -98,7 +98,8 @@ export function rankOptions(line: WorkloadLine, catalog: ModelInfo[]): ModelOpti
       monthlyCost: bestPricing(line, [{ model: m, share: 1 }]).cost,
       tier: m.tiers[line.taskType],
     }))
-    .sort((a, b) => a.monthlyCost - b.monthlyCost);
+    // Cheapest first, compared to the cent; on a tie, the higher quality tier wins.
+    .sort((a, b) => Math.round(a.monthlyCost * 100) - Math.round(b.monthlyCost * 100) || b.tier - a.tier);
 }
 
 export function analyseLine(line: WorkloadLine, catalog: ModelInfo[]): LineResult {
