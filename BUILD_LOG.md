@@ -27,3 +27,10 @@
 **Learned:** Supabase can keep new tables hidden from its public API, so I granted access only to the server's secret key. The link preview image worked locally but crashed live: the image renderer needs each line of text as one piece, and the "$2,700/mo → $90/mo" line was built from several. My local test only hit the "report not found" case, so it never rendered that line.
 **Stuck on:** The preview image crash, found only by opening the live image URL. Resend's free plan without a custom domain only sends to my own email address.
 **Tomorrow:** README with screenshots, ARCHITECTURE, TESTS, Lighthouse check on the live site, third interview, start the GTM and unit economics files.
+
+## Day 5 — 2026-12-20
+**Hours worked:** 3.5
+**Shipped today:** Wrote README (screenshots, quick start, environment variables, 7 decisions), ARCHITECTURE (diagram, data flow, cost controls, scaling to 10,000 reports a day), TESTS (all 40 tests), LANDING_COPY, METRICS, GTM, UNIT_ECONOMICS and RETRO. Got the third customer conversation (Arjun) and shipped the change it led to: every recommendation and the report email now suggest piloting on about 10% of live traffic before switching fully. Ran Lighthouse on the live site (mobile): Performance 91, Accessibility 100, Best Practices 100.
+**Learned:** Writing the unit economics showed that at launch-week volumes only Show HN pays back within a year; the manual channels cost the same effort whatever the reach, so the shared-report loop matters more than any single channel. All three interviewees asked for proof on their own prompts before switching, not a bigger savings number.
+**Stuck on:** Finding a third real interviewee took until today. I didn't use answers made up from published case studies, because they weren't real conversations.
+**Tomorrow:** Record the demo video, add its link to the README, final check of every file, submit.
