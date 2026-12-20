@@ -49,3 +49,31 @@ than quality per single call.
 comparison links to the public benchmark behind it, so teams can see
 "benchmark vs cost" side by side instead of taking the tier on trust.
 (Sources in MODEL_TIERS.md.)
+
+## 3. Arjun — Senior Manager, early-stage startup (HR tech)
+**Date:** 2026-12-20 · **Format:** written Q&A over LinkedIn · **Monthly LLM spend:** ~$500–1,000
+
+**Summary:** Uses OpenAI (GPT-4.1 / GPT-4o) for candidate screening, resume
+analysis, interview question generation and internal HR automation, and
+Claude for long documents, technical assessment summaries and analysing
+candidate responses. Picks models per task on accuracy, speed, reliability
+and price, and has switched some workflows to get a better cost balance.
+Uses prompt caching for repeated system instructions; hasn't adopted batch
+pricing because most recruitment workflows need real-time answers, but is
+considering it for non-urgent bulk jobs.
+
+**Quotes:**
+- "We use different models depending on the complexity of the task."
+- "We haven't fully adopted batch pricing because some of our recruitment
+  workflows require real-time responses."
+- "Saving 40% sounds attractive, but not if it compromises the quality of
+  our hiring decisions."
+
+**Most surprising:** He wouldn't switch all at once even with proof. He
+wants to pilot the cheaper model on a small slice of production traffic
+first.
+
+**What it changed in my product:** The "before switching" note on each
+recommendation, and the report email, now suggest a pilot: test on your own
+prompts, then move a small share of live traffic (around 10%) before
+switching fully.

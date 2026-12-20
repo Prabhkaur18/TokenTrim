@@ -62,7 +62,7 @@ export function Results({ report, lines }: { report: Report; lines: WorkloadLine
             <p className="mt-2 text-sm text-zinc-600">{r.reason}</p>
             {r.recommendedModelId !== r.currentModelId && (
               <p className="mt-2 text-sm font-medium text-amber-800">
-                Before switching, run a sample of your real prompts through {nameOf(r.recommendedModelId)} and compare the answers.
+                Before switching, run a sample of your real prompts through {nameOf(r.recommendedModelId)} and compare the answers, then move a small share of live traffic (around 10%) before switching fully.
               </p>
             )}
 
