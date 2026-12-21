@@ -6,7 +6,7 @@ TokenTrim is a free web tool that shows teams how much they're overpaying for LL
 
 **Live:** https://tokentrim-pink.vercel.app
 
-**Demo video:** [add link]
+**Demo video:** 
 
 ## Screenshots
 
