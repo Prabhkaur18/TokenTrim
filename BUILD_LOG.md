@@ -34,3 +34,10 @@
 **Learned:** Writing the unit economics showed that at launch-week volumes only Show HN pays back within a year; the manual channels cost the same effort whatever the reach, so the shared-report loop matters more than any single channel. All three interviewees asked for proof on their own prompts before switching, not a bigger savings number.
 **Stuck on:** Finding a third real interviewee took until today. I didn't use answers made up from published case studies, because they weren't real conversations.
 **Tomorrow:** Record the demo video, add its link to the README, final check of every file, submit.
+
+## Day 6 — 2026-12-21
+**Hours worked:** 2
+**Shipped today:** Designed and added the TokenTrim logo (a token with a slice trimmed off) as the browser tab icon and next to the name on the home and shared report pages, and removed the leftover starter images. Recorded the demo video and added it to the README, along with the Lighthouse scores. Checked every required file for missing pieces, then submitted.
+**Learned:** A finished product still needs a last pass on the details people see first (tab icon, README, video). Checking every file for placeholders before submitting caught gaps I would otherwise have missed.
+**Stuck on:** Nothing blocking.
+**Tomorrow:** Submitted. If shortlisted for Round 2: move the rate limits and daily cap to a shared store, and add the live spot-check (run one real prompt through both models).
