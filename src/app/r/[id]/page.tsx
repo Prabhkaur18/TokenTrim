@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Results } from "@/components/Results";
+import { Logo } from "@/components/Logo";
 import { money } from "@/lib/format";
 import { getReport } from "@/lib/server/reports";
 
@@ -28,7 +29,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default function SharedReportPage({ params }: Params) {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
-      <Link href="/" className="font-display text-3xl font-extrabold tracking-tight text-emerald-700">TokenTrim</Link>
+      <Link href="/" className="inline-flex items-center gap-2 font-display text-3xl font-extrabold tracking-tight text-emerald-700">
+        <Logo className="h-9 w-9" />
+        TokenTrim
+      </Link>
       <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-xl bg-zinc-100" />}>
         <SharedReport params={params} />
       </Suspense>

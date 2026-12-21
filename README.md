@@ -1,3 +1,5 @@
+<img src="public/logo.svg" alt="" width="64" height="64">
+
 # TokenTrim
 
 TokenTrim is a free web tool that shows teams how much they're overpaying for LLM APIs. Describe your workloads in plain English or in a short form, and it shows the cheapest models that still meet your quality bar, the caching and batch discounts you're missing, and what it all adds up to over a year. It's for engineers and founders whose API bill keeps growing and who don't have time to compare 25 models across 6 providers.
